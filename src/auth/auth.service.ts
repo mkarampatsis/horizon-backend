@@ -1,0 +1,76 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { randomBytes, createHash } from 'crypto';
+import { UsersService } from '../users/users.service.js';
+import { UserDocument, UserRole } from '../users/user.schema.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { EmailService } from './email.service.js';
+
+@Injectable()
+export class AuthService {
+  constructor(private readonly users: UsersService, private readonly jwt: JwtService, private readonly email: EmailService, private readonly config: ConfigService) {}
+
+  async register(dto: RegisterDto) {
+    const user = await this.users.create(dto);
+    return this.issueToken(user);
+  }
+
+  async login(email: string, password: string) {
+    const user = await this.users.findByEmail(email, true);
+    if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Invalid email or password');
+    return this.issueToken(user);
+  }
+
+  async validateGoogleUser(profile: { googleId: string; email: string; name: string }) {
+    const byGoogle = await this.users.findByGoogleId(profile.googleId);
+    if (byGoogle) return byGoogle;
+    const byEmail = await this.users.findByEmail(profile.email);
+    if (byEmail) {
+      byEmail.googleId = profile.googleId;
+      return byEmail.save();
+    }
+    const base = profile.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
+    let username = base;
+    for (let suffix = 1; await this.users.findByUsername(username); suffix++) username = `${base.slice(0, 25)}${suffix}`;
+    return this.users.create({ name: profile.name || base, email: profile.email, username });
+  }
+
+  async googleLogin(user: UserDocument) { return this.issueToken(user); }
+
+  async requestUsername(email: string) {
+    const user = await this.users.findByEmail(email);
+    // Same response whether or not the address exists, to prevent account discovery.
+    if (user) await this.email.send(user.email, 'Your username', `Your username is: ${user.username}`);
+    return { message: 'If an account exists for that email, its username has been sent.' };
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.users.findByEmail(email, true);
+    if (user) {
+      const token = randomBytes(32).toString('hex');
+      user.passwordResetTokenHash = this.hashToken(token);
+      user.passwordResetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+      const link = `${this.config.get<string>('FRONTEND_URL')}/reset-password?token=${token}`;
+      await this.email.send(user.email, 'Reset your password', `Use this link within 30 minutes to reset your password: ${link}`);
+    }
+    return { message: 'If an account exists for that email, a password reset link has been sent.' };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const user = await this.users.findByPasswordResetToken(this.hashToken(token));
+    if (!user) throw new UnauthorizedException('Reset token is invalid or expired');
+    user.passwordHash = await bcrypt.hash(newPassword, 12);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpiresAt = undefined;
+    await user.save();
+    return { message: 'Password has been reset successfully.' };
+  }
+
+  private issueToken(user: UserDocument) {
+    return { accessToken: this.jwt.sign({ sub: user.id, role: user.role, email: user.email }), tokenType: 'Bearer', expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m', user: { id: user.id, name: user.name, username: user.username, role: user.role } };
+  }
+  private hashToken(token: string) { return createHash('sha256').update(token).digest('hex'); }
+}
