@@ -6,6 +6,10 @@ import { UsersModule } from './users/users.module.js';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { SaferController } from './safer/safer.controller.js';
+import { SaferService } from './safer/safer/safer.service.js';
+import { SaferService } from './safer/safer.service.js';
+import { SaferModule } from './safer/safer.module.js';
 
 @Module({
   imports: [
@@ -18,8 +22,9 @@ import { AppService } from './app.service.js';
     }),
     UsersModule,
     AuthModule,
+    SaferModule,
 ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, SaferController],
+  providers: [AppService, SaferService],
 })
 export class AppModule {}

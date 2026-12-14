@@ -4,5 +4,10 @@ import { User, UserSchema } from './user.schema.js';
 import { UsersService } from './users.service.js';
 import { UsersController } from './users.controller.js';
 
-@Module({ imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])], providers: [UsersService], controllers: [UsersController], exports: [UsersService, MongooseModule] })
+@Module({ 
+  imports: [MongooseModule.forFeature([{ name: User.name, schema: UserSchema }])], 
+  providers: [UsersService], 
+  controllers: [UsersController], 
+  exports: [UsersService, MongooseModule] 
+})
 export class UsersModule {}
