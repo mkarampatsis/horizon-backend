@@ -8,7 +8,10 @@ import { User, UserDocument, UserRole } from './user.schema.js';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectModel(User.name) private readonly users: Model<UserDocument>) {}
+  constructor(
+    @InjectModel(User.name) 
+    private readonly users: Model<UserDocument>
+  ) {}
 
   async create(dto: CreateUserDto, allowRole = false): Promise<UserDocument> {
     const { password, role, ...fields } = dto;

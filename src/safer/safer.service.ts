@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import FilterQuery from 'mongoose';
+// import FilterQuery from 'mongoose';
 import {
   SaferDropdownMenu,
   SaferDropdownMenuDocument,
@@ -32,33 +32,34 @@ export class SaferService {
     return created.save();
   }
 
-  async findAll(filters: FilterDropdownMenuDto): Promise<SaferDropdownMenu[]> {
-    const query: FilterQuery<SaferDropdownMenuDocument> = {};
-
-    // Only attach defined query parameters to the MongoDB filter
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== undefined && value !== '') {
-        query[key] = value;
-      }
-    });
-
-    return this.dropdownModel.find(query).exec();
+  async findAll(): Promise<SaferDropdownMenu[]> {
+    const  query = this.dropdownModel.find().exec();
+    
+    return query;
   }
 
-  async getDistinctOptions(
-    field: DropdownHierarchyField,
-    filters: FilterDropdownMenuDto = {},
-  ): Promise<string[]> {
-    const query: FilterQuery<SaferDropdownMenuDocument> = {};
+  //   async findAll(page = 1, limit = 50) {
+  //   const [items, total] = await Promise.all([
+  //     this.users.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).exec(),
+  //     this.users.countDocuments(),
+  //   ]);
+  //   return { items, total, page, limit };
+  // }
 
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== undefined && value !== '') {
-        query[key] = value;
-      }
-    });
+  // async getDistinctOptions(
+  //   field: DropdownHierarchyField,
+  //   filters: FilterDropdownMenuDto = {},
+  // ): Promise<string[]> {
+  //   const query: FilterQuery<SaferDropdownMenuDocument> = {};
 
-    return this.dropdownModel.distinct(field, query).exec();
-  }
+  //   Object.entries(filters).forEach(([key, value]) => {
+  //     if (value !== undefined && value !== '') {
+  //       query[key] = value;
+  //     }
+  //   });
+
+  //   return this.dropdownModel.distinct(field, query).exec();
+  // }
 
   async findOne(id: string): Promise<SaferDropdownMenu> {
     const record = await this.dropdownModel.findById(id).exec();
