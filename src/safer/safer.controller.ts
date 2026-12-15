@@ -6,7 +6,7 @@ export class SaferController {
   
   constructor(private readonly safer: SaferService) {}
   
-  @Get() 
+  @Get('menu') 
   getDropDownMenu() {
     return this.safer.getDropDownMenu();
   }
@@ -19,6 +19,12 @@ export class SaferController {
     return this.safer.getSiteInformation(country, site);
   }
 
-
+  @Get('site/:site/hazard/:hazard') 
+  getHazardInformation(
+    @Param('site') site: string,
+    @Param('hazard') hazard: string,
+  ) {
+    return this.safer.getHazardInformation(site, hazard);
+  }
 
 }

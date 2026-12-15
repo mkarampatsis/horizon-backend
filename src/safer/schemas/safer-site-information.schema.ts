@@ -1,9 +1,9 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
-export type SaferSiteInfromationDocument = HydratedDocument<SaferSiteInformation>;
+export type SaferSiteInformationDocument = HydratedDocument<SaferSiteInformation>;
 
-@Schema({ collection: 'safer_dropdown_menu', timestamps: false })
+@Schema({ collection: 'safer_site_information', timestamps: false })
 export class SaferSiteInformation {
   @Prop({ required: true })
   country: string;

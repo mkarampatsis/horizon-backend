@@ -2,18 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 // import FilterQuery from 'mongoose';
-import {
-  SaferDropdownMenu,
-  SaferDropdownMenuDocument,
-} from './schemas/safer-dropdown-menu.schema.js';
-import { 
-  SaferSiteInformation, 
-  SaferSiteInfromationDocument 
-} from './schemas/safer-site-information.schema.js';
-import { 
-  FilterDropdownMenuDto, 
-  CreateDropdownMenuDto 
-} from './dto/safer-dropdown-menu.dto.js';
+import { SaferDropdownMenu, SaferDropdownMenuDocument } from './schemas/safer-dropdown-menu.schema.js';
+import { SaferSiteInformation, SaferSiteInformationDocument } from './schemas/safer-site-information.schema.js';
+import { SaferHazardInformation, SaferHazardInformationDocument } from './schemas/safer-hazard-information.schema.js';
+
+// import {
+//   FilterDropdownMenuDto,
+//   CreateDropdownMenuDto,
+// } from './dto/safer-dropdown-menu.dto.js';
 
 export type DropdownHierarchyField =
   | 'level_1_country'
@@ -29,28 +25,52 @@ export class SaferService {
   constructor(
     @InjectModel(SaferDropdownMenu.name)
     private readonly dropdownModel: Model<SaferDropdownMenuDocument>,
-    private readonly siteInformationModel: Model<SaferSiteInfromationDocument>
+    @InjectModel(SaferSiteInformation.name)
+    private readonly siteInformationModel: Model<SaferSiteInformationDocument>,
+    @InjectModel(SaferHazardInformation.name)
+    private readonly hazardInformationModel: Model<SaferHazardInformationDocument>
   ) {}
 
-  async create(dto: CreateDropdownMenuDto): Promise<SaferDropdownMenu> {
-    const created = new this.dropdownModel(dto);
-    return created.save();
-  }
-
+  // DropDown Memu
   async getDropDownMenu(): Promise<SaferDropdownMenu[]> {
-    const  query = this.dropdownModel.find().exec();
-    
+    const query = this.dropdownModel.find().exec();
+
     return query;
   }
-
-  async getSiteInformation(country: string, site:string): Promise<SaferSiteInformation> {
-    const  query = this.siteInformationModel.findOne({country: country, site:site}).exec();
-    if (query) {     
-      return query;
+  
+  // Site Information
+  async getSiteInformation(
+    country: string,
+    site: string,
+  ): Promise<SaferSiteInformation> {
+    const result = await this.siteInformationModel
+      .findOne({ country, site })
+      .exec();
+    if (!result) { 
+      throw new NotFoundException('Site Information Not Found');
     }
-    else 
-      return {} 
+    return result;
   }
+
+  // Hazard Information
+  async getHazardInformation(
+    site: string,
+    hazard: string,
+  ): Promise<SaferHazardInformation> {
+    const result = await this.hazardInformationModel
+      .findOne({ site, hazard })
+      .exec();
+    if (!result) { 
+      throw new NotFoundException('Hazard Information Not Found');
+    }
+    return result;
+  }
+  
+  
+  // async create(dto: CreateDropdownMenuDto): Promise<SaferDropdownMenu> {
+  //   const created = new this.dropdownModel(dto);
+  //   return created.save();
+  // }
 
   //   async findAll(page = 1, limit = 50) {
   //   const [items, total] = await Promise.all([
@@ -75,11 +95,11 @@ export class SaferService {
   //   return this.dropdownModel.distinct(field, query).exec();
   // }
 
-  async findOne(id: string): Promise<SaferDropdownMenu> {
-    const record = await this.dropdownModel.findById(id).exec();
-    if (!record) {
-      throw new NotFoundException(`Dropdown entry with ID "${id}" not found`);
-    }
-    return record;
-  }
+  // async findOne(id: string): Promise<SaferDropdownMenu> {
+  //   const record = await this.dropdownModel.findById(id).exec();
+  //   if (!record) {
+  //     throw new NotFoundException(`Dropdown entry with ID "${id}" not found`);
+  //   }
+  //   return record;
+  // }
 }
