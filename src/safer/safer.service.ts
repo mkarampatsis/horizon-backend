@@ -7,6 +7,10 @@ import {
   SaferDropdownMenuDocument,
 } from './schemas/safer-dropdown-menu.schema.js';
 import { 
+  SaferSiteInformation, 
+  SaferSiteInfromationDocument 
+} from './schemas/safer-site-information.schema.js';
+import { 
   FilterDropdownMenuDto, 
   CreateDropdownMenuDto 
 } from './dto/safer-dropdown-menu.dto.js';
@@ -25,6 +29,7 @@ export class SaferService {
   constructor(
     @InjectModel(SaferDropdownMenu.name)
     private readonly dropdownModel: Model<SaferDropdownMenuDocument>,
+    private readonly siteInformationModel: Model<SaferSiteInfromationDocument>
   ) {}
 
   async create(dto: CreateDropdownMenuDto): Promise<SaferDropdownMenu> {
@@ -32,10 +37,19 @@ export class SaferService {
     return created.save();
   }
 
-  async findAll(): Promise<SaferDropdownMenu[]> {
+  async getDropDownMenu(): Promise<SaferDropdownMenu[]> {
     const  query = this.dropdownModel.find().exec();
     
     return query;
+  }
+
+  async getSiteInformation(country: string, site:string): Promise<SaferSiteInformation> {
+    const  query = this.siteInformationModel.findOne({country: country, site:site}).exec();
+    if (query) {     
+      return query;
+    }
+    else 
+      return {} 
   }
 
   //   async findAll(page = 1, limit = 50) {
