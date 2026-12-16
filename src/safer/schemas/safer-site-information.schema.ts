@@ -3,6 +3,17 @@ import { HydratedDocument } from 'mongoose';
 
 export type SaferSiteInformationDocument = HydratedDocument<SaferSiteInformation>;
 
+@Schema({ _id: false })
+export class MapInfo {
+  @Prop({ required: true })
+  name: string;
+
+  @Prop({ type: [Number], required: true })
+  coordinates: number[];
+}
+
+const MapInfoSchema = SchemaFactory.createForClass(MapInfo);
+
 @Schema({ collection: 'safer_site_information', timestamps: false })
 export class SaferSiteInformation {
   @Prop({ required: true })
@@ -28,6 +39,9 @@ export class SaferSiteInformation {
 
   @Prop({ required: true })
   image_credit: string;
+
+  @Prop({ type: MapInfoSchema, required: true })
+  map: MapInfo;
 }
 
 export const SaferSiteInformationSchema = SchemaFactory.createForClass(SaferSiteInformation);
