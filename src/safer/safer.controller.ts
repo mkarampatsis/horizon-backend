@@ -6,11 +6,19 @@ export class SaferController {
   
   constructor(private readonly safer: SaferService) {}
   
+  // Get DropDown Menu 
   @Get('menu') 
   getDropDownMenu() {
     return this.safer.getDropDownMenu();
   }
 
+  // Get All Site Information
+  @Get('site') 
+  getAllSiteInformation() {
+    return this.safer.getAllSiteInformation();
+  }
+  
+  // Get Site Information by Country and Site
   @Get('country/:country/site/:site') 
   getSiteInformation(
     @Param('country') country: string,
@@ -19,6 +27,7 @@ export class SaferController {
     return this.safer.getSiteInformation(country, site);
   }
 
+  // Get Hazard Information by Site and Hazard
   @Get('site/:site/hazard/:hazard') 
   getHazardInformation(
     @Param('site') site: string,

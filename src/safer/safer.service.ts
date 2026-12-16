@@ -39,6 +39,15 @@ export class SaferService {
   }
   
   // Site Information
+    async getAllSiteInformation(): Promise<SaferSiteInformation[]> {
+    const result = await this.siteInformationModel.find().exec();
+    if (!result) { 
+      throw new NotFoundException('Site Information Not Found');
+    }
+    return result;
+  }
+  
+  // Get Site Information
   async getSiteInformation(
     country: string,
     site: string,
