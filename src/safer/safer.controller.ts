@@ -37,7 +37,7 @@ export class SaferController {
   }
 
   // Get All Critical Points
-  @Get('site') 
+  @Get('critical-points') 
   getAllCriticalPoints() {
     return this.safer.getAllCriticalPoints();
   }
