@@ -5,6 +5,7 @@ import { Model } from 'mongoose';
 import { SaferDropdownMenu, SaferDropdownMenuDocument } from './schemas/safer-dropdown-menu.schema.js';
 import { SaferSiteInformation, SaferSiteInformationDocument } from './schemas/safer-site-information.schema.js';
 import { SaferHazardInformation, SaferHazardInformationDocument } from './schemas/safer-hazard-information.schema.js';
+import { SaferCriticalPoints, SaferCriticalPointsDocument } from './schemas/safer-critical-points.schema.js';
 
 // import {
 //   FilterDropdownMenuDto,
@@ -28,7 +29,9 @@ export class SaferService {
     @InjectModel(SaferSiteInformation.name)
     private readonly siteInformationModel: Model<SaferSiteInformationDocument>,
     @InjectModel(SaferHazardInformation.name)
-    private readonly hazardInformationModel: Model<SaferHazardInformationDocument>
+    private readonly hazardInformationModel: Model<SaferHazardInformationDocument>,
+    @InjectModel(SaferCriticalPoints.name)
+    private readonly criticalPointsModel: Model<SaferCriticalPointsDocument>
   ) {}
 
   // DropDown Memu
@@ -61,7 +64,7 @@ export class SaferService {
     return result;
   }
 
-  // Hazard Information
+  // Get Hazard Information
   async getHazardInformation(
     site: string,
     hazard: string,
@@ -75,6 +78,14 @@ export class SaferService {
     return result;
   }
   
+  // Critical Points
+  async getAllCriticalPoints(): Promise<SaferCriticalPoints[]> {
+    const result = await this.criticalPointsModel.find().exec();
+    if (!result) { 
+      throw new NotFoundException('Critical Points Not Found');
+    }
+    return result;
+  }
   
   // async create(dto: CreateDropdownMenuDto): Promise<SaferDropdownMenu> {
   //   const created = new this.dropdownModel(dto);
