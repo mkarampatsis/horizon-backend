@@ -7,6 +7,8 @@ import { SaferModule } from './safer/safer.module.js';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { UploadfileModule } from './uploadfile/uploadfile.module.js';
+import { ConverionsVtpService } from './shared/services/converions-vtp/converions-vtp.service.js';
 
 @Module({
   imports: [
@@ -20,8 +22,9 @@ import { AppService } from './app.service.js';
     UsersModule,
     AuthModule,
     SaferModule,
+    UploadfileModule,
 ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ConverionsVtpService],
 })
 export class AppModule {}
