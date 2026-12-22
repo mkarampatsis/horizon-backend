@@ -7,7 +7,6 @@ import { SaferModule } from './safer/safer.module.js';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { UploadfileModule } from './uploadfile/uploadfile.module.js';
 import { ConverionsVtpService } from './shared/services/converions-vtp/converions-vtp.service.js';
 
 @Module({
@@ -21,8 +20,7 @@ import { ConverionsVtpService } from './shared/services/converions-vtp/converion
     }),
     UsersModule,
     AuthModule,
-    SaferModule,
-    UploadfileModule,
+    SaferModule
 ],
   controllers: [AppController],
   providers: [AppService, ConverionsVtpService],
