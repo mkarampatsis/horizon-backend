@@ -2,8 +2,7 @@ import { IsEmail, IsEnum, IsOptional, IsString, Matches, MinLength } from 'class
 import { UserRole } from '../user.schema.js';
 
 export class UpdateUserDto {
-  @IsOptional() @IsString() @MinLength(2) name?: string;
-  @IsOptional() @IsEmail() email?: string;
-  @IsOptional() @IsString() @Matches(/^[a-zA-Z0-9_.-]{3,30}$/) username?: string;
+  @IsOptional() @IsString() @MinLength(4) firstname: string;
+  @IsOptional()@IsString() @MinLength(4) lastname: string;
   @IsOptional() @IsEnum(UserRole) role?: UserRole;
 }

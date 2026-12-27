@@ -13,6 +13,7 @@ export class AuthService {
   constructor(private readonly users: UsersService, private readonly jwt: JwtService, private readonly email: EmailService, private readonly config: ConfigService) {}
 
   async register(dto: RegisterDto) {
+    console.log(">>>", RegisterDto);
     const user = await this.users.create(dto);
     return this.issueToken(user);
   }
@@ -34,7 +35,7 @@ export class AuthService {
     const base = profile.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
     let username = base;
     for (let suffix = 1; await this.users.findByUsername(username); suffix++) username = `${base.slice(0, 25)}${suffix}`;
-    return this.users.create({ name: profile.name || base, email: profile.email, username });
+    return this.users.create({ firstname: profile.name, lastname: profile.name, email:profile.email, password: '' });
   }
 
   async googleLogin(user: UserDocument) { return this.issueToken(user); }
