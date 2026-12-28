@@ -16,7 +16,11 @@ export class UsersService {
   async create(dto: CreateUserDto, allowRole = false): Promise<UserDocument> {
     const { password, role, ...fields } = dto;
     const user = new this.users({ ...fields, ...(password ? { passwordHash: await bcrypt.hash(password, 12) } : {}), role: allowRole && role ? role : UserRole.USER });
-    try { return await user.save(); } catch (error) { this.handleDuplicate(error); }
+    try { 
+      return await user.save(); 
+    } catch (error) { 
+      this.handleDuplicate(error); 
+    }
   }
 
   async findAll(page = 1, limit = 20) {
@@ -61,7 +65,7 @@ export class UsersService {
   }
 
   private handleDuplicate(error: any): never {
-    if (error?.code === 11000) throw new ConflictException('Email or username is already in use');
+    if (error?.code === 11000) throw new ConflictException('Email is already in use');
     throw error;
   }
 }

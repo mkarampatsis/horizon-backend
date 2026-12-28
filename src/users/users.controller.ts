@@ -26,7 +26,9 @@ export class UsersController {
   }
 
   @Post() @UseGuards(RolesGuard) @Roles(UserRole.ADMIN)
-  create(@Body() dto: CreateUserDto) { return this.users.create(dto, true); }
+  create(@Body() dto: CreateUserDto) { 
+    return this.users.create(dto, true); 
+  }
 
   @Get(':id') @UseGuards(RolesGuard) @Roles(UserRole.ADMIN)
   findOne(@Param('id', ParseObjectIdPipe) id: string) { return this.users.findById(id); }

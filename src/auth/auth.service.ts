@@ -13,15 +13,16 @@ export class AuthService {
   constructor(private readonly users: UsersService, private readonly jwt: JwtService, private readonly email: EmailService, private readonly config: ConfigService) {}
 
   async register(dto: RegisterDto) {
-    console.log(">>>", RegisterDto);
     const user = await this.users.create(dto);
-    return this.issueToken(user);
+    const message = "User created succesfuly"
+    return this.issueToken(user, message);
   }
 
   async login(email: string, password: string) {
     const user = await this.users.findByEmail(email, true);
     if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Invalid email or password');
-    return this.issueToken(user);
+    const message = "User logged in succesfuly"
+    return this.issueToken(user, message);
   }
 
   async validateGoogleUser(profile: { googleId: string; email: string; name: string }) {
@@ -29,7 +30,7 @@ export class AuthService {
     if (byGoogle) return byGoogle;
     const byEmail = await this.users.findByEmail(profile.email);
     if (byEmail) {
-      byEmail.googleId = profile.googleId;
+      // byEmail.googleId = profile.googleId;
       return byEmail.save();
     }
     const base = profile.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
@@ -38,14 +39,17 @@ export class AuthService {
     return this.users.create({ firstname: profile.name, lastname: profile.name, email:profile.email, password: '' });
   }
 
-  async googleLogin(user: UserDocument) { return this.issueToken(user); }
-
-  async requestUsername(email: string) {
-    const user = await this.users.findByEmail(email);
-    // Same response whether or not the address exists, to prevent account discovery.
-    if (user) await this.email.send(user.email, 'Your username', `Your username is: ${user.username}`);
-    return { message: 'If an account exists for that email, its username has been sent.' };
+  async googleLogin(user: UserDocument) { 
+    const message = "User logged in succesfuly"
+    return this.issueToken(user, message);
   }
+
+  // async requestUsername(email: string) {
+  //   const user = await this.users.findByEmail(email);
+  //   // Same response whether or not the address exists, to prevent account discovery.
+  //   if (user) await this.email.send(user.email, 'Your username', `Your username is: ${user.username}`);
+  //   return { message: 'If an account exists for that email, its username has been sent.' };
+  // }
 
   async forgotPassword(email: string) {
     const user = await this.users.findByEmail(email, true);
@@ -70,8 +74,14 @@ export class AuthService {
     return { message: 'Password has been reset successfully.' };
   }
 
-  private issueToken(user: UserDocument) {
-    return { accessToken: this.jwt.sign({ sub: user.id, role: user.role, email: user.email }), tokenType: 'Bearer', expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m', user: { id: user.id, name: user.name, username: user.username, role: user.role } };
+  private issueToken(user: UserDocument, message: string) {
+    return { 
+      accessToken: this.jwt.sign({ role: user.role, email: user.email }), 
+      tokenType: 'Bearer', 
+      expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m', 
+      user: { firstname: user.firstname, lastname: user.lastname,  email: user.email, role: user.role },
+      message: message
+    };
   }
   private hashToken(token: string) { return createHash('sha256').update(token).digest('hex'); }
 }

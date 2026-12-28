@@ -14,12 +14,11 @@ export class AuthController {
 
   @Post('register') 
   register(@Body() dto: RegisterDto) { 
-    console.log(">>>",dto)
     return this.auth.register(dto); 
   }
   
   @Post('login') login(@Body() dto: LoginDto) { return this.auth.login(dto.email, dto.password); }
-  @Post('forgot-username') forgotUsername(@Body() dto: ForgotPasswordDto) { return this.auth.requestUsername(dto.email); }
+  // @Post('forgot-username') forgotUsername(@Body() dto: ForgotPasswordDto) { return this.auth.requestUsername(dto.email); }
   @Post('forgot-password') forgotPassword(@Body() dto: ForgotPasswordDto) { return this.auth.forgotPassword(dto.email); }
   @Post('reset-password') resetPassword(@Body() dto: ResetPasswordDto) { return this.auth.resetPassword(dto.token, dto.newPassword); }
 
