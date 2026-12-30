@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -10,7 +10,16 @@ import { EmailService } from './email.service.js';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly users: UsersService, private readonly jwt: JwtService, private readonly email: EmailService, private readonly config: ConfigService) {}
+  
+  private readonly logger = new Logger(AuthService.name, { timestamp: true });
+  
+  constructor(
+    private readonly users: 
+    UsersService, 
+    private readonly jwt: JwtService, 
+    private readonly email: EmailService, 
+    private readonly config: ConfigService
+  ) {}
 
   async register(dto: RegisterDto) {
     const user = await this.users.create(dto);
@@ -19,6 +28,7 @@ export class AuthService {
   }
 
   async login(email: string, password: string) {
+    this.logger.log('User login', { email: email, password: password });
     const user = await this.users.findByEmail(email, true);
     if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Invalid email or password');
     const message = "User logged in succesfuly"
