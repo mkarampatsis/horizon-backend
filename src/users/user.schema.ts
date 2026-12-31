@@ -2,7 +2,35 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
-export enum UserRole { USER = 'user', ADMIN = 'admin' }
+export const UserRole = { 
+  "USER" : {
+    "role": 'user',
+    "active": true,
+    "description": 'user role'
+  }, 
+  "ADMIN" : {
+    "role": 'admin',
+    "active": true,
+    "description": 'admin role'
+  },  
+} as const;
+
+export type UserRoleName = (typeof UserRole)[keyof typeof UserRole]['role'];
+export const USER_ROLE_NAMES = Object.values(UserRole).map((item) => item.role);
+
+@Schema({ _id: false })
+export class RoleItem {
+  @Prop({ type: String, required: true, enum: USER_ROLE_NAMES })
+  role: UserRoleName;
+
+  @Prop({ type: Boolean, default: true })
+  active: boolean;
+
+  @Prop({ type: String, required: true })
+  description: string;
+}
+
+export const RoleItemSchema = SchemaFactory.createForClass(RoleItem);
 
 @Schema({
   timestamps: true,
@@ -32,8 +60,11 @@ export class User {
   @Prop({ select: false })
   passwordHash?: string;
 
-  @Prop({ default: UserRole.USER, enum: UserRole })
-  role: UserRole;
+  @Prop({
+    type: [RoleItemSchema],
+    default: [UserRole.USER],
+  })
+  roles: RoleItem[];
 
   // @Prop({ unique: true, sparse: true })
   // googleId?: string;

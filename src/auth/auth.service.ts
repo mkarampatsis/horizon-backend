@@ -30,7 +30,8 @@ export class AuthService {
   async login(email: string, password: string) {
     this.logger.log('User login', { email: email, password: password });
     const user = await this.users.findByEmail(email, true);
-    if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Invalid email or password');
+    if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) 
+      throw new UnauthorizedException('Invalid email or password');
     const message = "User logged in succesfuly"
     return this.issueToken(user, message);
   }
@@ -86,10 +87,15 @@ export class AuthService {
 
   private issueToken(user: UserDocument, message: string) {
     return { 
-      accessToken: this.jwt.sign({ role: user.role, email: user.email }), 
-      tokenType: 'Bearer', 
-      expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m', 
-      user: { firstname: user.firstname, lastname: user.lastname,  email: user.email, role: user.role },
+      accessToken: this.jwt.sign({ 
+        roles: user.roles, 
+        email: user.email, 
+        firstname: user.firstname, 
+        lastname: user.lastname  
+      }), 
+      // tokenType: 'Bearer', 
+      // expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m', 
+      user: { firstname: user.firstname, lastname: user.lastname,  email: user.email, role: user.roles },
       message: message
     };
   }
