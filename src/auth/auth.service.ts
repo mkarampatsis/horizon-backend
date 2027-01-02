@@ -83,11 +83,8 @@ export class AuthService {
     const user = await this.users.create({
       // name: payload.name || base,
       email: payload.email,
-      firstname: payload.given_name || '',
-      lastname: payload.family_name || ''
-      // username,
-      ,
-      password: ''
+      firstname: payload.given_name ?? '',
+      lastname: payload.family_name ?? '',
     });
     // user.googleId = payload.sub;
     return this.issueToken(await user.save(), '');
